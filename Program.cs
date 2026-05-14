@@ -1,66 +1,155 @@
 ﻿List<Kendaraan> data_kendaraan = new List<Kendaraan>()
 {
-    new Kendaraan("Vario", 125000, "N 4588 JY"),
-    new Kendaraan("NMax", 150000, "B 6738 NB"),
-
+    new Kendaraan("Civic", 110000, "R 2112 C"),
+    new Kendaraan("BYD", 170000, "N 1617 M" ),
+    new Mobil("Hyundai", 200000, "L 1117 K"),
+    new Mobil("Honda", 150000, "M 6767 L"),
+    new MiniBus("Lexus", 500000, "H 7117 K"),
+    new MiniBus("Toyota", 300000, "K 7167 L")
 };
+
+while (true)
+{
+    Console.Clear();
+
+    Console.WriteLine("-----RENTAL KENDARAAN-----");
+    Console.WriteLine("\nDAFTAR KENDARAAN::");
+
+    foreach (var dk in data_kendaraan)
+    {
+        dk.tampilkanInfo();
+    }
+
+    Console.WriteLine("\nPILIH MENU:");
+    Console.WriteLine("1. Sewa\n2. Kembali\n3. Keluar");
+    Console.Write("Masukkan Pilihan Anda:");
+    string pilihan = Console.ReadLine();
+
+    if (pilihan == "1")
+    {
+        //prosses sewa
+        Console.Write("\nInput nama kendaraan:");
+        string nama_kendaraan = Console.ReadLine();
+
+        var cari_kendaraan = data_kendaraan.FirstOrDefault(ck => string.Equals(ck.NamaKendaraan, nama_kendaraan, StringComparison.OrdinalIgnoreCase));
+
+        if (cari_kendaraan == null)
+        {
+            Console.WriteLine("\nKendaraan tidak ditemukan");
+        }
+        else if (cari_kendaraan.IsAvailable)
+        {
+            Console.Write("\nIput jumlah hari sewa:");
+            int hari = int.Parse(Console.ReadLine());
+
+            double total_sewa = cari_kendaraan.HitungTotal(hari);
+
+            cari_kendaraan.UbahStatus();
+
+            Console.WriteLine($"Total pembayaran sewa: Rp{total_sewa}\n");
+        }
+        else
+        {
+            Console.WriteLine("\nKendaraan tidak tersedia");
+        }
+    }
+    else if (pilihan == "2")
+    {
+        //prosses kembali
+        Console.Write("\nInput nama kendaraan:");
+        string nama_kendaraan = Console.ReadLine();
+
+        var cari_kendaraan = data_kendaraan.FirstOrDefault(ck => string.Equals(ck.NamaKendaraan, nama_kendaraan, StringComparison.OrdinalIgnoreCase));
+
+        if (cari_kendaraan == null)
+        {
+            Console.WriteLine("\nKendaraan tidak ditemukan");
+        }
+        else if (!cari_kendaraan.IsAvailable)
+        {
+            cari_kendaraan.UbahStatus();
+
+            Console.WriteLine("\nKendaraan berhasil dikembalikan!");
+        }
+        else
+        {
+            Console.WriteLine("\nProses pengembalian tidak bisa dilakukan!");
+        }
+    }
+    else if (pilihan == "3")
+    {
+        Console.WriteLine("Tekan ENTER untuk menutup apikasi...");
+        Console.ReadLine();
+        break;
+    }
+    else
+    {
+        Console.WriteLine("\nPilihan Invalid");
+    }
+    Console.WriteLine("\nTekan ENTER untuk mengulang...");
+    Console.ReadLine();
+}
 
 class Kendaraan
 {
     protected string _namaKendaraan;
-    protected double _hargaSewaPerHari;
+    protected double _HargaSewaPerHari;
     protected string _nomorPolisi;
-    protected bool _IsAvailable;
+    protected bool _isAvailable = true;
 
-    public Kendaraan(string nama_Kendaraan, double harga_sewa, string nomor_polisi)
+    public Kendaraan(string nama_Kendaraan, double harga_Sewa, string nomor_Polisi)
     {
         _namaKendaraan = nama_Kendaraan;
-        _hargaSewaPerHari = harga_sewa;
-        _nomorPolisi = nomor_polisi;
-        _IsAvailable = true;
+        _HargaSewaPerHari = harga_Sewa;
+        _nomorPolisi = nomor_Polisi;
+        _isAvailable = true;
     }
+
+    //property 
     public string NamaKendaraan
     {
         get { return _namaKendaraan; }
         set { _namaKendaraan = value; }
+
     }
+
     public double HargaSewa
     {
-        get { return _hargaSewaPerHari;}
-        set { 
-        if (value > 0)
+        get { return _HargaSewaPerHari; }
+        set
+        {
+            if (value > 0)
             {
-                _hargaSewaPerHari = value;
+                _HargaSewaPerHari = value;
             }
             else
             {
-                Console.WriteLine("Harga sewa harus lebih besar dari 0.");
+                Console.WriteLine("Harga sewa harus lebih besar dari 0");
             }
         }
     }
-    public string NomerPolisi
+
+    public string NomorPolisi
     {
         get { return _nomorPolisi; }
     }
+
     public bool IsAvailable
     {
-        get { return _IsAvailable;  }
+        get { return _isAvailable; }
     }
     public void tampilkanInfo()
     {
-        Console.WriteLine($"Nama Kendaraan: {_namaKendaraan}");
-        Console.WriteLine($"Harga Sewa Per Hari: {_hargaSewaPerHari}");
-        Console.WriteLine($"Nomer Polisi: {_nomorPolisi}");
-        Console.WriteLine($"Ketersediaan: {(_IsAvailable ? "Tersedia" : "Tidak Tersedia")}");
+        Console.WriteLine($"{_namaKendaraan} | {_nomorPolisi} | Rp {_HargaSewaPerHari} / hari | {(_isAvailable ? "Tersedia" : "Tidak tersedia")} ");
     }
-    public void ubahstatus()
+    public void UbahStatus()
     {
-        _IsAvailable = !_IsAvailable;
+        _isAvailable = !_isAvailable;
     }
 
-    public virtual double hitungtotal(int jumlahHari)
+    public virtual double HitungTotal(int jumlahHari)
     {
-        return _hargaSewaPerHari * jumlahHari;
+        return _HargaSewaPerHari * jumlahHari;
     }
 }
 
@@ -72,24 +161,25 @@ class Mobil : Kendaraan
     {
         _biayaAsuransi = 50000;
     }
-    public override double hitungtotal(int jumlahHari)
+    public override double HitungTotal(int jumlahHari)
     {
-        return base.hitungtotal (jumlahHari) * _biayaAsuransi;
+        // base = memamnggil member parent(HitungTotal)
+        return base.HitungTotal(jumlahHari) + _biayaAsuransi;
+
     }
 }
 
 class MiniBus : Kendaraan
 {
     private double _biayaSopir;
-    public MiniBus (string nama_Kendaraan, double harga_Sewa, string nomor_Polisi)
+    public MiniBus(string nama_Kendaraan, double harga_Sewa, string nomor_Polisi)
         : base(nama_Kendaraan, harga_Sewa, nomor_Polisi)
     {
         _biayaSopir = 100000;
     }
-    public override double hitungtotal(int jumlahHari)
+    public override double HitungTotal(int jumlahHari)
     {
-        return base.hitungtotal(jumlahHari) * _biayaSopir;
+        return base.HitungTotal(jumlahHari) + _biayaSopir * jumlahHari;
+
     }
-
 }
-
